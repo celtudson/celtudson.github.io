@@ -1,0 +1,36 @@
+{
+	"id": "2025-12-firstperson-scenes",
+	"date": "2025-12",
+	"repo": "FirstPerson",
+	"commit": "b80fd28",
+	"title": "ThreedScene, CollisionLayers и новые сцены",
+	"lead": "Отказ от простого списка мешей в пользу полноценной сцены <code>ThreedScene</code>, переход к непрерывным swept-коллизиям, верёвочной физике и целой серии тестовых сцен.",
+	"added": [
+		"<code>ThreedScene.hx</code>: единое обновление иерархий <code>Transformable</code>/<code>Mesh</code>, система катсцен (<code>isPlayingCutscene</code> + <code>addCutsceneTween</code>), привязка позиции/поворота без наследования масштаба (<code>tryOverwritePosAndRotFromSempai()</code>) и 2D-отладка поверх 3D через <code>renderDebugG2</code> (bounding box с размерами, wireframe, оси пивотов, превью <code>transformsTexture</code>).",
+		"<code>CollisionLayers.hx</code>: слои и маски коллизий, swept-проверки вдоль вектора движения <code>intent</code> (sphere-sphere, sphere-box, box-box), отскок (<code>restitution</code>), трение, гравитация и маска активных осей <code>AxisMask</code> (<code>XY</code>, <code>XZ</code>, <code>ALL</code>).",
+		"<code>Rope.hx</code>: физическая цепочка сегментов (Verlet-подобная интеграция с 4 подшагами <code>subSteps = 4</code>, жёсткостью <code>stiffness</code> и фиксацией якоря).",
+		"Новые тестовые сцены: <code>Iso.hx</code> (ортографическая изометрия под 30°), <code>Pool.hx</code> (бильярдные шары на плоскости <code>XZ</code>), <code>UiScene.hx</code> + debug-атлас интерфейса."
+	],
+	"changed": [
+		"<code>CameraController</code> переименован в <code>CameraViewController</code> и получил три режима: <code>FreeCamera</code>, <code>NormalStanding</code> и <code>JapanStanding</code> (отдельный поворот «головы» при зажатии блока тела).",
+		"Шейдеры приведены к единому неймингу: <code>mesh.frag.glsl</code>, <code>mesh_static.vert.glsl</code>, <code>mesh_skinned.vert.glsl</code>."
+	],
+	"dropped": [
+		"Удалены устаревшие <code>threed/Scene.hx</code> и <code>staticOld.vert.glsl</code>."
+	],
+	"files": [
+		"b80fd28 (2025-12-22): sosuni (#1)",
+		"src/threed/ThreedScene.hx · src/threed/collide/CollisionLayers.hx · src/threed/Rope.hx",
+		"src/ui/Iso.hx · src/ui/Pool.hx · src/ui/UiScene.hx"
+	],
+	"notes": [
+		{
+			"title": "Почему перешли на swept-коллизии",
+			"text": "<p>Обычная статическая проверка пересечений ломалась при высокой скорости (шары в <code>Pool</code> или игрок пролетали сквозь тонкие стенки за один кадр). Поэтому в <code>CollisionLayers</code> реализовали swept-тест вдоль вектора <code>intent</code> с поиском точного времени касания <code>t ∈ [0, 1]</code>.</p>"
+		},
+		{
+			"title": "Дебаг на g2 и верёвки с подшагами",
+			"text": "<p><code>renderDebugG2</code> проецировал вершины и bbox в экранные координаты через <code>Utils.pointToNdc</code>, чтобы рисовать отладку поверх 3D обычными 2D-линиями без отдельных wireframe-шейдеров. А в <code>Rope.hx</code> расчёт разбили на 4 подшага за кадр, чтобы звенья не «взрывались» от жёстких ограничений длины.</p>"
+		}
+	]
+}

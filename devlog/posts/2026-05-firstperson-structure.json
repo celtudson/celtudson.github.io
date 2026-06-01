@@ -1,0 +1,33 @@
+{
+	"id": "2026-05-firstperson-structure",
+	"date": "2026-05",
+	"repo": "FirstPerson",
+	"commit": "4016a4d",
+	"title": "Перестройка структуры, WebGLImage и CarGame",
+	"lead": "Большая уборка репозитория: сцены вынесены в <code>src/scenes/</code>, оптимизирован пересчёт матриц и батчера, решена проблема декодирования текстур из <code>.glb</code> в WebGL.",
+	"added": [
+		"Локальный патч <code>kha/WebGLImage.hx</code> для стабильной загрузки изображений из бинарных <code>.glb</code> в WebGL.",
+		"Полноценная сцена <code>scenes/Roguelike.hx</code> и выделенный пакет <code>scenes/car/</code> (<code>CarGame.hx</code>, <code>AABB.hx</code>, <code>Car.hx</code>, <code>InertialPoint.hx</code>).",
+		"Новые модели (<code>audi_quattro_-_group_b.glb</code>, <code>henohenomoheji.glb</code>, обновлённый <code>chest.glb</code>) и пачка звуков (шаги, мотор, занос, телепорт)."
+	],
+	"changed": [
+		"Игровые экраны перенесены из <code>src/ui/</code> в <code>src/scenes/</code>, ресурсы — в <code>assets/audio</code> и <code>assets/res</code>.",
+		"Кэширование трансформаций: в <code>Transformable</code> добавлен <code>__trsCache</code> и счётчик <code>__transformVersion</code>, а в <code>MeshBatcher</code> — карта <code>meshIds</code> (<code>O(1)</code>) и проверка <code>__lastVersionSum</code>, чтобы не перезаливать <code>transformsTexture</code> каждый кадр для неподвижных объектов."
+	],
+	"dropped": [],
+	"files": [
+		"4016a4d (2026-05-02): Update structure (#2)",
+		"src/kha/WebGLImage.hx · src/scenes/car/CarGame.hx · src/scenes/Roguelike.hx",
+		"src/barnacle/MeshBatcher.hx · src/barnacle/geom/Transformable.hx"
+	],
+	"notes": [
+		{
+			"title": "Почему __trsCache и __transformVersion",
+			"text": "<p>С ростом числа объектов перемножать <code>T * R * S</code> на CPU и заливать <code>transformsTexture</code> на GPU каждый кадр для статичных стен стало накладно. Кэш из 13 float-параметров позволяет пропустить пересчёт матрицы, если объект и его родитель не двигались, а сумма версий в <code>DrawCall</code> отсекает лишний <code>texture.lock()/unlock()</code>.</p>"
+		},
+		{
+			"title": "Зачем патч WebGLImage прямо в src/",
+			"text": "<p>При загрузке <code>.glb</code> байты текстур передавались в <code>Image.fromEncodedBytes</code>, где штатный класс Kha в WebGL требовал правок — перекрытие <code>kha.WebGLImage</code> через локальный classpath решило проблему без форка всего Kha.</p>"
+		}
+	]
+}

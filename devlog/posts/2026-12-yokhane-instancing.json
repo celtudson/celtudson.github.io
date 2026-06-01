@@ -1,0 +1,90 @@
+{
+	"id": "2026-12-yokhane-instancing",
+	"date": "2026-12",
+	"repo": "Yokhane · PresidentEvil",
+	"commit": "8bba372 · b42a97c · 1ed325e",
+	"title": "GPU-инстансинг, физический солвер, свет и разнос модулей",
+	"lead": "Крупный апдейт ядра <code>Yokhane</code> (<code>e1b5475</code> / <code>8bba372</code>): инстансированный рендер за <code>O(1)</code>, чанкование статики (<code>ChunkGrid</code>) с <strong>frustum culling</strong>, пространственная сетка для статических коллизий, блендинг скелетных анимаций, отсечение света по камере, новый импульсный солвер физики с подвеской и террейном, перенос общих утилит (<code>SoundPan</code>, <code>getClosestRotationIndex</code>, <code>StateSwitcher</code>) в библиотеки и выделение <code>KopushaFreight</code>.",
+	"added": [
+		"GPU-инстансинг в <code>MeshBatcher.hx</code>: <code>InstancedDrawCall</code> (добавление и удаление за <code>O(1)</code> через swap-and-pop без пересоздания геометрии), <code>instanceBuffer</code> с ростом <code>×2</code>, общий <code>TransformsBuffer</code>, <code>PipelineSceneBindings</code> и <code>dispose()</code>.",
+		"По-инстансный цвет <code>Mesh.tint</code> (атрибут <code>instanceTint</code>, счётчик <code>__tintVersion</code>, <code>setTint</code>) и скрытие инстансов через нулевой масштаб матрицы для <code>isNodraw</code>.",
+		"Фабрики <code>MeshBatcher.createMeshPipeline</code> / <code>createInstancedMeshPipeline</code>, <code>Utils.createInstancedPipeline</code> и перенос базовых шейдеров в <code>Yokhane/shaders/</code>.",
+		"Пакет постпроцессов <code>yokhane.post</code> (<code>PostIntensity</code> для <code>PostGrayscale</code>/<code>PostInvert</code>, <code>PostFog</code> с автоподхватом глубины/цвета от камеры) и хелперы <code>Camera.renderAll</code> / <code>Camera.drawAll</code> / <code>Camera.screenToRay</code>.",
+		"Физический пайплайн в <code>CollisionLayers.hx</code> и <code>Colliders.hx</code>: SAP-broadphase (insertion sort по <code>minX</code>), пул <code>ContactManifold</code>, последовательные импульсы с трением, warm-starting (<code>impulseCache</code>), позиционная коррекция, <code>enableShockPropagation</code>, острова сна (<code>updateSleepIslands</code>), флаги <code>subSteps = 4</code> / <code>iterations</code> / <code>frictionPerFrame</code> / <code>bounceThreshold</code>.",
+		"Новые коллайдеры и подвеска: <code>TerrainCollider</code> (выборка высоты/нормали и raycast по <code>Displacement</code>), <code>CompoundCollider</code>/<code>CompoundChild</code> (составные тела с фильтрацией слоёв на уровне дочерних форм), флаги граней <code>BoxCollider</code> (<code>ignoreLocalZNormals</code>, <code>preferUpNormalY</code>, <code>oneSidedNormalX</code>) и лучевая подвеска <code>CollisionLayers.stepSuspension</code> (пружина/демпфер, проекция осей шины на плоскость контакта, боковое сцепление, стабилизатор anti-roll).",
+		"Быстрый безматричный ray-AABB тест <code>Colliders.intersectRayAABB</code> с переиспользуемым <code>RayHit</code> (для воксельного редактора и произвольной дистанции луча) и world-AABB отсечение (<code>minTransformed</code>/<code>maxTransformed</code>) в <code>CollisionLayers.raycast</code>.",
+		"Счётчики и отладка в <code>ThreedScene</code>: массив <code>collisionWorlds</code> со строкой <code>PHYSICS</code> (<code>awake/dynTotal</code>, <code>static</code>, <code>manifolds</code>), флаг <code>isShowingBatchers</code> (по умолчанию <code>false</code>) для отрисовки текстур <code>calls</code> и <code>instancedCalls</code>, а также <code>ThreedScene.dispose()</code>.",
+		"Расширения <code>CameraViewController.hx</code> (<code>updatePointerInput</code> для pointer lock/драга, <code>mouseNDC</code>, <code>moveTopDown</code>, <code>updateWithTopDown</code>) и <code>Utils.hx</code> (<code>isLinesIntersect</code>, <code>pointToLineDistance</code>, <code>project2DTo3D</code>, <code>project3DTo2D</code>, <code>screenToNdc</code>).",
+		"Новый проект <code>KopushaFreight</code> (<code>1ed325e</code>): сюда выделены <code>NascarOval</code>, <code>PhysicsBoxes</code>, <code>TestScene</code> и пакет <code>vehicle/</code> (<code>VehicleRig</code>, <code>VehiclePresets</code>, <code>PrimitiveRunner</code>); в <code>PresidentEvil</code> появилась сцена <code>Pool.hx</code>.",
+		"Чанкование геометрии в <code>src/yokhane/cam/Chunk.hx</code> (<code>Chunk</code> и <code>ChunkGrid</code>, <code>defaultCellSize = 256.0</code>): статические инстансы раскладываются по ячейкам XZ со своим плотным AABB и статическим <code>instanceBuffer</code> (перезаливается только при смене состава, <code>isNodraw</code> или <code>tint</code>), а гигантские меши (шире <code>kaijuThreshold = cellSize * 2</code>) вынесены в отдельный массив <code>kaiju</code>.",
+		"<strong>Frustum culling</strong> (отсечение по пирамиде видимости камеры): <code>Camera.updateFrustum()</code> (6 нормализованных плоскостей <code>fp0..fp5</code>), <code>isBoxInFrustum</code> и <code>isSphereInFrustum</code> без циклов и аллокаций; в <code>DrawCall.render()</code> добавлено по-мешное отсечение со склейкой соседних видимых диапазонов индексов в один <code>drawIndexedVertices</code>, а в <code>InstancedDrawCall</code> — по-чанковое и по-инстансное отсечение с переключателем <code>enableFrustumCulling</code> и отдельным <code>InstancedCamBuffer</code> на каждую камеру (чтобы <code>mainCam</code> и <code>rearCam</code> не затирали буферы друг другу).",
+		"Квантование (пространственная сетка) статических коллизий в <code>CollisionLayers.hx</code>: <code>staticGrid</code> (<code>STATIC_CELL_SIZE = 32.0</code>), отдельный список <code>staticKaiju</code> (коллайдеры шире <code>16</code> ячеек или вне диапазона координат), инкрементная метка запросов <code>staticQueryStamps</code> и трекинг <code>staticVersions</code> по <code>__transformVersion</code>.",
+		"Блендинг скелетных анимаций в <code>Skeleton.hx</code>: <code>Skeleton.blendTo(_target, _dt, _fadeDuration = 0.18)</code>, <code>updateBlended(_dt)</code> и внутренний аккумулятор <code>JointBlendAccum</code> (взвешенный <code>lerp</code> позиции/масштаба и <code>slerp</code> вращения кватернионов на каждую кость), а также <code>AnimationPlayer.weight</code>, <code>advance(_dt)</code>, <code>accumulateInto(...)</code> и <code>getDuration()</code>.",
+		"По-камерное отсечение света в <code>ThreedScene.prepareLightsForCamera(_cam)</code>: компактная <code>culledLightsTexture</code> на каждую камеру (отсеивает выключенные лампы <code>radius == 0</code> и не попавшие во фрустум сферы) с кэшем <code>culledLightsCache</code>.",
+		"Дедупликация вершин внутри меша в <code>DrawCall</code> (<code>buildVertexDedupKey</code> по всем атрибутам) и оптимизации <code>BoundingBox</code> в <code>Projectables.hx</code> (флаг <code>isTransformedValid</code> и <code>copyLocalFrom(_src)</code> для инстансов с общей геометрией).",
+		"Инструменты <code>ThreedScene.hx</code>: <code>loadLevel(_jsonText)</code> с картой <code>meshesWithId</code>, система катсценных твинов <code>addCutsceneTween</code>, <code>requestDebugCamera(_cam)</code> / <code>flushDebugG2</code>, флаг <code>isShowingChunks</code> и 60-секундный график FPS (<code>drawFpsGraphG2</code>)."
+	],
+	"changed": [
+		"Центрирование вершин перенесено на уровень <code>Prefab</code> (с флагом <code>isPreventVerticesCentering</code>), добавлено поосное <code>Mesh.normalizeToCenter(x, y, z)</code>; <code>Prefab.copy()</code> теперь сохраняет <code>UV.tint</code>, <code>UVTiling</code> (<code>offX/Y</code>, <code>repeatsX/Y</code>) и <code>textureBlendRatios</code>.",
+		"Модель света в <code>ThreedScene.Light</code> и <code>shaders/mesh.frag.glsl</code>: добавлены <code>dir</code> и <code>color</code> (RGB × яркость), поддержка directional / point / бесконечного point / spot (<code>spotAngle</code>, <code>smoothstep</code>) и выключения (<code>radius == 0</code>), hemisphere ambient против провала в чистый чёрный, поле <code>occludable</code> теперь реально пишется в <code>lightsTexture</code>, а дизеринг 10-уровневого квантования переведён на экранные координаты <code>gl_FragCoord.xy</code> (чтобы не ломаться от трипланара и тайлинга).",
+		"Ленивое выделение RenderTarget в <code>Camera</code>: <code>RT_Scene</code>, <code>RT_Depth</code>, <code>RT_Post1</code> и <code>RT_Post2</code> создаются только когда реально используются в <code>render()</code>; добавлен <code>unloadRenderTargets()</code>, убран двойной <code>unload</code> на <code>RT_Final</code>, исправлен сеттер <code>fov</code> (ранний <code>return</code> после клампа).",
+		"Кэширование текстуры света (<code>lightsCache</code> и <code>isLightsTextureDirty()</code> в <code>ThreedScene</code>), устранение покадровых аллокаций в дебаг-осях (<code>Mesh.flush(?_cam)</code> + <code>QuaternionHelper.quatFromMatrix3Into</code>), фикс <code>Transformable</code> (защита от gimbal lock и расчёт roll в <code>syncEulerFromAllLocalAxes</code>, <code>isChanged = true</code> для <code>overwritePosFrom</code>, null-check в <code>removeChild</code>).",
+		"<code>SoundPan</code> перенесён из <code>PresidentEvil</code> в <code>Yokhane</code> (<code>src/yokhane/SoundPan.hx</code>).",
+		"<code>getClosestRotationIndex</code> перенесён из <code>PresidentEvil/src/scenes/Dices.hx</code> в <code>Yokhane</code> (<code>QuaternionHelper.getClosestRotationIndex</code>).",
+		"<code>StateSwitcher</code> (и <code>AnimState</code>) вынесен из игровых проектов (<code>PresidentEvil</code>, <code>KopushaFreight</code>, <code>FirstPerson</code>) в библиотеку <code>Aps</code> (<code>aps.StateSwitcher</code>).",
+		"В <code>InstancedDrawCall</code> добавлен безопасный перенос меша между <code>chunks</code> (статика) и <code>dynamicMeshes</code> (динамика) через <code>setMeshStatic(_mesh, _isStatic)</code>.",
+		"<code>CollisionLayers.syncColliderBuckets()</code> разделил динамику и статику: узкий SAP по <code>minX</code> теперь работает только по <code>dynamicColliders</code>, а <code>dynamic vs static</code> и <code>raycast</code> идут через <code>staticGrid</code> + <code>staticKaiju</code> с ленивой пересборкой сетки только при сдвиге статики.",
+		"<code>Skeleton.update()</code> переведён на <code>updateBlended(1 / 60)</code>; в <code>AnimationPlayer.advance(_dt)</code> исправлены отрицательный <code>time</code> при зацикливании и кламп <code>[0, duration]</code> для одноразовых клипов.",
+		"В <code>Displacement.updateTriangulation()</code> добавлен вызов <code>updateVerticesList()</code> (дубль из конструктора убран), а в <code>DrawCall.render()</code> перед <code>isBoxInFrustum</code> проверяется и обновляется <code>!mesh.bbox.isTransformedValid</code> — меши без вершин больше не отсекаются ложно по <code>(0, 0, 0)</code>."
+	],
+	"dropped": [
+		"Убрано дублирование <code>VertexStructure</code>, пайплайнов, шейдеров мешей и постпроцессов на стороне игры (<code>PresidentEvil</code>).",
+		"Отказались от принудительного выделения всех 4–5 RenderTarget при инициализации/ресайзе камеры и от покадровой перезаливки текстуры света без изменений.",
+		"Убрано дублирование <code>SoundPan.hx</code>, <code>getClosestRotationIndex</code> и локальных копий <code>StateSwitcher.hx</code> в игровых репозиториях; в <code>PresidentEvil</code> (<code>b42a97c</code>) вычищены сцены, уехавшие в <code>KopushaFreight</code> (<code>TestScene</code> и др.).",
+		"Из <code>KopushaFreight</code> удалён старый неиспользуемый 2D-пакет <code>scenes/car/</code> (<code>AABB.hx</code>, <code>Car.hx</code>, <code>InertialPoint.hx</code>).",
+		"Отказ от попытки сжать весь огромный статический мир в один вызов отрисовки: вместо этого геометрия режется на чанки (<code>ChunkGrid</code>) и рисуется только то, что попало в пирамиду камеры (<strong>frustum culling</strong>).",
+		"Убран пустой проход <code>lock/unlock</code> всего <code>VertexBuffer</code> на каждом кадре в <code>DrawCall</code> и прогон SAP-broadphase по статическим коллайдерам."
+	],
+	"files": [
+		"Yokhane 8bba372 (2026-12-16): Instancing?",
+		"PresidentEvil b42a97c (2026-10-30): Initial · KopushaFreight 1ed325e (2026-12-28): InitialC",
+		"src/yokhane/MeshBatcher.hx · src/yokhane/cam/{Camera,CameraViewController,Chunk}.hx · src/yokhane/ThreedScene.hx",
+		"src/yokhane/collide/{Colliders,CollisionLayers,TriggerZone}.hx · src/yokhane/geom/{Mesh,Prefabs,Transformable,Skeleton,Displacement,Projectables}.hx",
+		"src/yokhane/SoundPan.hx · src/yokhane/utils/{QuaternionHelper,Utils}.hx · src/yokhane/post/* · shaders/",
+		"Aps: src/aps/StateSwitcher.hx · PresidentEvil: src/scenes/{SnowHouse,Dices,Pool,UiScene}.hx · KopushaFreight: src/scenes/{NascarOval,PhysicsBoxes,TestScene}.hx"
+	],
+	"notes": [
+		{
+			"title": "Почему инстансинг сделан через InstancedDrawCall",
+			"text": "<p>В обычном <code>DrawCall</code> добавление или удаление одного блока в редакторе требовало бы пересобирать весь <code>VertexBuffer</code> сцены. В <code>InstancedDrawCall</code> геометрия префаба заливается один раз, а меняются только компактный <code>instanceBuffer</code> и <code>transformsTexture</code>. Счётчик <code>activeInstanceCount</code> обновляется в конце <code>update()</code>, чтобы новые инстансы не мигали на 1 кадр при асинхронном клике до заливки буфера.</p>"
+		},
+		{
+			"title": "Почему свой Colliders.intersectRayAABB и AABB-префильтр в raycast",
+			"text": "<p>Существующий <code>isStaticIntersectBoxRay</code> делал инверсию матрицы OBB и аллокации, а <code>CollisionLayers.intersectRayAABB</code> был жёстко ограничен диапазоном <code>t ∈ [0, 1]</code> для swept-коллизий. Отдельный <code>intersectRayAABB</code> без матриц решил задачу быстрого пикинга на любую дистанцию. А в <code>CollisionLayers.raycast</code> добавлен предварительный тест по мировому AABB (<code>minTransformed</code>/<code>maxTransformed</code>), чтобы не гонять дорогие OBB-лучи по всей сцене.</p>"
+		},
+		{
+			"title": "Ленивые RT и кэш света",
+			"text": "<p>Раньше камера при создании сразу выделяла 4 RenderTarget (включая <code>RT_Depth</code> и два пинг-понг буфера), даже если на ней не было ни тумана, ни постэффектов, а <code>updateLightsTexture()</code> каждый кадр заново заливала байты света на GPU. Оба узких места убраны проверками необходимости.</p>"
+		},
+		{
+			"title": "Перенос SoundPan, getClosestRotationIndex и StateSwitcher",
+			"text": "<p>Общие утилиты постепенно выносятся из игр в библиотеки: <code>SoundPan</code> (квадратичное затухание, панорама по правой оси камеры и −25% громкости строго за спиной) и <code>getClosestRotationIndex</code> (из <code>Dices.hx</code>, с <code>Math.abs(dot(q1, q2))</code>, так как <code>q</code> и <code>-q</code> задают один и тот же поворот в 3D) переехали в <code>Yokhane</code>, а <code>StateSwitcher</code> — в <code>Aps</code>.</p>"
+		},
+		{
+			"title": "Импульсная физика и лучевая подвеска",
+			"text": "<p><code>CollisionLayers</code> перерос простой swept-тест в полноценный импульсный солвер с 4 подшагами, SAP по <code>minX</code>, warm-starting, островами сна, поддержкой террейна (<code>TerrainCollider</code>) и составных коллайдеров (<code>CompoundCollider</code>). Метод <code>stepSuspension</code> считает 4 луча подвески по снимку скорости кузова до цикла, чтобы порядок обхода левых и правых колёс не давал перекоса, и проецирует оси шины на плоскость контакта.</p>"
+		},
+		{
+			"title": "Отказ от одного вызова отрисовки: чанки и frustum culling",
+			"text": "<p>До последнего держал идею слить всю геометрию в один draw call, но на большом мире это упирается в бессмысленную отрисовку всего за спиной камеры. В <code>ChunkGrid</code> статика режется на ячейки XZ со своим <code>instanceBuffer</code> и плотным AABB (а огромные поверхности вроде травы уходят в <code>kaiju</code>, чтобы не раздувать соседние чанки), после чего отбрасывается всё вне пирамиды видимости — <strong>frustum culling</strong>. Для обычных <code>DrawCall</code> соседние видимые диапазоны индексов склеиваются обратно в один <code>drawIndexedVertices</code>, а для мульти-камер выделен свой <code>InstancedCamBuffer</code> на каждую камеру.</p>"
+		},
+		{
+			"title": "Квантование статики в коллизиях (staticGrid и staticKaiju)",
+			"text": "<p>По той же логике гонять SAP по статическим стенам и домам каждый тик — пустая трата CPU. Статика вынесена в пространственную сетку <code>staticGrid</code> с шагом <code>32.0</code>; сетка пересобирается только при смене <code>__transformVersion</code> любого статического тела, огромные коллайдеры (&gt; 16 ячеек) живут отдельно в <code>staticKaiju</code>, а дубликаты при выборке отсекаются инкрементной меткой <code>staticQueryStamps</code> без очистки коллекций.</p>"
+		},
+		{
+			"title": "Блендинг анимаций и правка bbox у Displacement",
+			"text": "<p>В <code>Skeleton.hx</code> вместо жёсткого переключения клипов появился плавный переход <code>blendTo()</code>: веса <code>AnimationPlayer.weight</code> перетекают за <code>_fadeDuration</code>, а <code>JointBlendAccum</code> смешивает позиции/масштабы через <code>lerp</code> и вращения через <code>slerp</code>. Заодно закрылась старая грабля с пропадающим <code>Displacement</code>: после правки высот <code>p.y</code> коробка оставалась плоской на <code>(0, 0, 0)</code> и отсекалась <code>frustum culling</code> — теперь <code>updateTriangulation()</code> сам вызывает <code>updateVerticesList()</code>, а <code>MeshBatcher</code> лениво обновляет <code>bbox</code> по <code>isTransformedValid</code>.</p>"
+		}
+	]
+}

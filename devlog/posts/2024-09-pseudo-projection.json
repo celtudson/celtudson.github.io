@@ -1,0 +1,31 @@
+{
+	"id": "2024-09-pseudo-projection",
+	"date": "2024-09",
+	"repo": "Pseudo",
+	"commit": "5a97e1e",
+	"title": "Перспективная проекция 1 / z",
+	"lead": "После паузы проект превращается из 2D-проверки обзора в софтверный псевдо-3D рендерер на Kha <code>g2</code>.",
+	"added": [
+		"Выделены отдельные модули <code>Camera.hx</code> и <code>Projectables.hx</code>: появились третья координата высоты <code>y</code>, классы <code>Point</code>, <code>Line</code>, <code>WallFace</code> и первый <code>Triangle</code>.",
+		"Перспективное деление на глубину (<code>scale = 1 / z</code>) с кэшированием флага <code>isProjected</code> и отрисовкой белых 3D-рёбер стен и одного фиолетового треугольника через <code>g.drawLine</code>.",
+		"Высотная карта <code>6×6</code> с разными уровнями блоков (<code>0</code>, <code>1</code> и <code>2</code>) и мини-радар в левом верхнем углу (<code>debugScale = 24 / tileW</code>) с красными гранями в FOV."
+	],
+	"changed": [
+		"Логика камеры вынесена из монолитного <code>GameDisplay.hx</code>; разрешение увеличено до <code>300×300</code>, поворот сцены считается через <code>rotYSin</code> / <code>rotYCos</code>."
+	],
+	"dropped": [],
+	"files": [
+		"5a97e1e (2024-09-18): Projection on the camera",
+		"src/Camera.hx · src/Projectables.hx · src/GameDisplay.hx"
+	],
+	"notes": [
+		{
+			"title": "Почему Projectables",
+			"text": "<p>Название <code>Projectables.hx</code> закрепилось за базовыми геометрическими примитивами (<code>Point</code>) и дожило до пакета <code>yokhane.geom.Projectables</code>.</p>"
+		},
+		{
+			"title": "Костыль z <= 0.1 и опечатка в cross2",
+			"text": "<p>Ближнего отсечения (near plane) ещё не было: если точка уходила за камеру (<code>z &lt;= 0</code>), её глубину просто зажимали в <code>z = 0.1</code>, из-за чего рёбра у края экрана сильно вытягивались. А в <code>Line.isInFovAndUpdateCamAngles</code> отсечение тыльных нормалей уже закомментировали, а в <code>cross2</code> прокралась забавная опечатка <code>(p2.z - _cam.x)</code> вместо <code>(p2.x - _cam.x)</code>.</p>"
+		}
+	]
+}

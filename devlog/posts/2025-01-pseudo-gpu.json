@@ -1,0 +1,39 @@
+{
+	"id": "2025-01-pseudo-gpu",
+	"date": "2025-01",
+	"repo": "Pseudo",
+	"commit": "8669738",
+	"title": "«GPU, I choose you!» — переход на kha.graphics4",
+	"lead": "Ключевой перелом: отказ от софтверной растеризации на CPU и перенос вывода сцены на графический конвейер <code>kha.graphics4</code>.",
+	"added": [
+		"Аппаратный пайплайн на <code>kha.graphics4</code>: <code>VertexBuffer</code>, <code>IndexBuffer</code>, <code>PipelineState</code>, матрица <code>MVP</code>, сэмплер <code>myTextureSampler</code> и рендер в <code>cam.framebuffer</code> с переворотом по Y (<code>scaleY = -1</code>).",
+		"Первые шейдеры <code>simple.vert.glsl</code> и <code>simple.frag.glsl</code> с линеаризацией глубины и затуханием яркости по <code>near</code> / <code>far</code>.",
+		"Оформлен базовый пакет <code>threed/</code> (<code>Camera</code>, <code>Face</code>, <code>Mesh</code>, <code>Scene</code>, <code>ObjLoader</code>, <code>Projectables</code>) и камера на <code>FastMatrix4.perspectiveProjection</code> / <code>lookAt</code>.",
+		"Процедурный рельеф <code>64×64</code> с рекурсивным разбиением чанков <code>8×8</code> (<code>processQuadrant</code>), плоскость воды, сетка <code>draggableAnchors</code> и первый 3D-рейкаст с мыши (<code>mouseNDC</code> → <code>invertedProjection</code> / <code>invertedView</code> → <code>intersectSphere</code>) с пирамидкой-курсором <code>godfinger</code>."
+	],
+	"changed": [
+		"Рендер стал треугольниками на GPU, но в шейдер передавалась одна общая матрица <code>MVP</code> на всю сцену, поэтому трансформация вершин мешей ещё считалась на CPU с перезаливкой <code>VertexBuffer</code> каждый кадр в <code>Scene.update()</code>."
+	],
+	"dropped": [
+		"Полностью удалены <code>ZBuffer.hx</code> и старые софтверные <code>Camera.hx</code>, <code>Face.hx</code>, <code>Mesh.hx</code>."
+	],
+	"files": [
+		"8669738 (2025-01-21): GPU, I choose you!",
+		"src/threed/Scene.hx · src/threed/Camera.hx · src/threed/Mesh.hx",
+		"src/shaders/simple.vert.glsl · src/shaders/simple.frag.glsl"
+	],
+	"notes": [
+		{
+			"title": "Связь с ранним GPU-тестом",
+			"text": "<p>Схема буферов и шейдеров (<code>VertexBuffer</code>/<code>IndexBuffer</code>, <code>MVP</code>, <code>myTextureSampler</code>, <code>simple.vert/frag</code>) напрямую перенесла идеи раннего тестового куба на полноценные сцены <code>Pseudo</code>.</p>"
+		},
+		{
+			"title": "Линеаризация глубины и scaleY = -1",
+			"text": "<p>Функция <code>LinearizeDepth(gl_FragCoord.z)</code> в фрагментном шейдере стала базой для будущей PS1-дымки, а вывод <code>cam.framebuffer</code> через матрицу с <code>scaleY = -1</code> в <code>g2</code> дожил до <code>Camera.drawAll</code> в <code>Yokhane</code>.</p>"
+		},
+		{
+			"title": "Пирамидка godfinger и пробка от виски",
+			"text": "<p>Луч из-под курсора таскал по сцене 5-вершинную пирамидку <code>godfinger</code>, квадрат <code>testTriangle</code> уже поворачивался лицом к камере через <code>atan2</code> (первый прототип билборда), а прокрутка колеса мыши двигала камеру по высоте и проигрывала звук открывания бутылки виски.</p>"
+		}
+	]
+}

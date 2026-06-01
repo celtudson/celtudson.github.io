@@ -1,0 +1,31 @@
+{
+	"id": "2026-06-sunduk3d-branch",
+	"date": "2026-06",
+	"repo": "Sunduk3D",
+	"commit": "snapshot 2026-06-02",
+	"demoUrl": "../cnts/Sunduk3D/index.html",
+	"title": "Ответвление Sunduk3D с фокусом на рогалике",
+	"lead": "Отдельная сборка (<code>Project(\"barnacle\")</code>), в которой вырезаны все побочные прототипы ради доводки 3D-рогалика с сундуками, и впервые появляется текстура динамического освещения.",
+	"added": [
+		"Эксперимент с точечными источниками света в <code>mesh.frag.glsl</code>: добавлены <code>uLightsTexture</code>, <code>uLightsTextureW</code> и выборка <code>getLightData(i)</code> с квадратичным затуханием по радиусу <code>clamp(1 - dist² / radius², 0, 1)</code>.",
+		"Майские–июньские правки в <code>barnacle</code>: фикс аллокации <code>FastMatrix3</code> в <code>Rope.hx</code> и доработки <code>ThreedScene.hx</code> / <code>MeshBatcher.hx</code>."
+	],
+	"changed": [
+		"<code>RogueGame</code> и <code>ui/Roguelike.hx</code> оставлены в качестве единственного игрового режима этого билда: добавлены <code>Entity extends SnappingCell</code> (<code>Hero</code>, <code>Exit</code>, <code>Chest</code>, <code>Mimic</code>) и дискретные повороты мешей по <code>MovementDir</code> — отсюда и название сборки с сундуками и мимиками.",
+		"Освещение в фрагментном шейдере переведено от направления на камеру (<code>vSurfaceToCamera</code>) к циклическому суммированию света от динамических источников из текстуры."
+	],
+	"dropped": [
+		"Вырезаны сцены <code>Iso</code>, <code>Pool</code>, <code>TD</code>, <code>CarGame</code> и патч <code>WebGLImage.hx</code>; как самостоятельная ветка дальше не развивалась, а наработки вернулись в общую линию."
+	],
+	"files": [
+		"Sunduk3D (файлы от 2026-03 до 2026-06-02)",
+		"src/rogue/RogueGame.hx · src/rogue/RogueMap.hx · src/ui/Roguelike.hx",
+		"src/shaders/mesh.frag.glsl · src/barnacle/MeshBatcher.hx · src/barnacle/Rope.hx"
+	],
+	"notes": [
+		{
+			"title": "Свет через текстуру как transformsTexture",
+			"text": "<p>По той же схеме, что и матрицы костей в <code>transformsTexture</code>, параметры источников света (позиция, радиус, угол) решили паковать в 1D-текстуру <code>uLightsTexture</code>, чтобы не ограничивать число лампочек фиксированными uniform-массивами.</p>"
+		}
+	]
+}

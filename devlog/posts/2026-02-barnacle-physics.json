@@ -1,0 +1,35 @@
+{
+	"id": "2026-02-barnacle-physics",
+	"date": "2026-02",
+	"repo": "FirstPerson",
+	"commit": "c8c2b79",
+	"title": "Рождение пакета barnacle, TD и рогалик",
+	"lead": "Движок переименован в <code>barnacle</code>, физика переписана в боях с граничными случаями (отсюда имя коммита), а на базе движка появляются Tower Defense и генератор подземелий.",
+	"added": [
+		"<code>BoxPrefab.hx</code>: стандартный единичный куб с выборочным скрытием/показом отдельных граней (<code>hideBoxFace</code> / <code>showBoxFace</code> по направлениям <code>NEWS</code>).",
+		"Трипланарное наложение текстур (<code>sourceTriplanar</code> в <code>mesh.frag.glsl</code>) и <code>UVTiling</code> (<code>repeatsX/Y</code>, <code>offX/Y</code>).",
+		"Сцена <code>TD.hx</code> (Tower Defense: враги-сферы на <code>layerB</code> против союзников-боксов на <code>layerA</code> с маской <code>axisMask = XZ</code>) и генератор рогалика <code>rogue/</code> (<code>RogueMap.hx</code> раскладывает комнаты в чанки через <code>Inventetris</code>, ограничивает число входов счётчиками <code>lConnsCount</code>/<code>uConnsCount</code>/<code>rConnsCount</code>/<code>dConnsCount</code> и соединяет их по <code>PathFinderMap</code>, туман войны, <code>RogueGame.hx</code>, <code>SnappingCell.hx</code> с интерполяцией шага <code>getDrawingCellCoords</code>, <code>ui/Roguelike.hx</code>)."
+	],
+	"changed": [
+		"Пакет <code>threed</code> переименован в <code>barnacle</code>.",
+		"Масштабная переработка <code>CollisionLayers.hx</code> (поиск одновременных столкновений <code>findSimultaneousHits</code> и <code>findClosestFaceNormal</code> при глубоком проникновении), а также правки <code>MeshBatcher.hx</code>, <code>ThreedScene.hx</code>, <code>Gltf.hx</code> и <code>Face.hx</code>."
+	],
+	"dropped": [
+		"Удалён <code>Container.hx</code> — после переноса дочерних связей прямо в <code>Transformable</code> отдельная обёртка оказалась лишней."
+	],
+	"files": [
+		"c8c2b79 (2026-02-17): Ненавижу физику",
+		"src/barnacle/geom/BoxPrefab.hx · src/barnacle/collide/CollisionLayers.hx",
+		"src/rogue/RogueMap.hx · src/ui/TD.hx · src/shaders/mesh.frag.glsl"
+	],
+	"notes": [
+		{
+			"title": "Зачем трипланарный сэмплинг и скрытие граней",
+			"text": "<p>Когда в <code>TD</code> и рогалике стены и полы строились из масштабированных кубов, обычные UV растягивались вместе с геометрией. <code>sourceTriplanar</code> в шейдере начал брать текстуру по мировым координатам <code>vPos</code> и нормали, а <code>hideBoxFace</code> позволил выкидывать невидимые внутренние грани стыкующихся тайлов.</p>"
+		},
+		{
+			"title": "«Ненавижу физику»",
+			"text": "<p>При скольжении вдоль стыков коробок (box-box) объекты цеплялись за углы или застревали при множественном контакте. Пришлось добавить выбор одновременных хитов (<code>findSimultaneousHits</code>) и выталкивание по минимальному проникновению.</p>"
+		}
+	]
+}

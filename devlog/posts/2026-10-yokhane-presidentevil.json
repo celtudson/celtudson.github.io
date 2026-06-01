@@ -1,0 +1,45 @@
+{
+	"id": "2026-10-yokhane-presidentevil",
+	"date": "2026-10",
+	"repo": "Yokhane · PresidentEvil",
+	"commit": "a26b47a · 06d9016",
+	"title": "Выделение движка Yokhane и старт PresidentEvil",
+	"lead": "Выход самостоятельной haxelib-библиотеки <code>Yokhane</code> и старт новой игры <code>PresidentEvil</code> со снежным двором, костями и редактором.",
+	"added": [
+		"Самостоятельная библиотека <code>Yokhane</code> (<code>a26b47a</code>): оформлен пакет <code>yokhane</code> и автоматическое встраивание базовых ассетов через <code>YokhaneDefaultsMacro.hx</code> (чтобы не таскать заглушки в каждый проект).",
+		"Новые модули движка: <code>Prefabs.hx</code> (шаблоны геометрии, реестр префабов по имени и загрузка уровней из JSON через <code>ThreedScene.loadLevel</code>), <code>TriggerZone.hx</code> (OBB-триггер зоны с маской <code>ENTER</code>/<code>STAY</code>/<code>EXIT</code>), <code>EmotionSwapper.hx</code> (смена эмоций лица сдвигом UV по сетке атласа).",
+		"Доработки в <code>Displacement.hx</code>: автоориентация диагонали каждого квада по меньшей разнице высот (<code>d02 &lt;= d13</code>), генератор контрольных высот <code>generateControlHeights</code> и гладкое разбиение холмов <code>subdivide()</code>.",
+		"Старт игры <code>PresidentEvil</code> (<code>06d9016</code>): зимняя сцена <code>SnowHouse.hx</code> (сугробы на <code>Displacement</code>, дом, двери, забор, ёлки, фургон, 7 стадий камеры <code>SnowHouseStage</code> с переходами <code>lookAtPointBlend</code>), <code>TestScene.hx</code> (сцена с ТВ и редактором вокселей), игра в кости <code>Dices.hx</code> (выбор ближайшей грани <code>getClosestRotationIndex</code> и <code>QuaternionHelper.slerp</code>), игрок <code>WheelchairUser.hx</code> (коляска, бочка, голова/руки со скиннингом и сдвинутый на колёса пивот <code>root.z = .255</code>) и 3D-звук <code>SoundPan.hx</code>."
+	],
+	"changed": [
+		"Смена подхода к поправке ориентации моделей: вместо поля <code>modelCorrection</code> (позже <code>rotationCorrection</code>) в <code>Transformable</code> с покадровым домножением <code>quatBase.mult(...)</code>, поворот <code>_rotationCorrection</code> перенесён в конструктор <code>Prefab</code> — вершины (<code>face.vertices</code> с защитой от повтора через <code>rotatedVertices</code>) и нормали (<code>face.normals</code>) проворачиваются один раз при создании префаба.",
+		"Ставка на вложенность иерархии вместо рантайм-коррекции: для статики оси выправляет <code>Prefab._rotationCorrection</code> (оставляя дочерним узлам чистые локальные оси без наследования чужого костыля), а для скиннинговых моделей и составных ригов вроде <code>WheelchairUser</code> (<code>root</code> → <code>handsMount</code> → <code>hands</code>) меши вкладываются в родительский <code>Transformable</code> с собственным пивотом."
+	],
+	"dropped": [
+		"В <code>PresidentEvil</code> отброшены старые прототипы <code>Iso</code>, <code>TD</code>, <code>Roguelike</code> (<code>rogue/</code>), <code>CarGame</code> (от машины остались только вспомогательные <code>AABB</code>, <code>Car</code>, <code>InertialPoint</code>)."
+	],
+	"files": [
+		"Yokhane a26b47a (2026-10-28): Initial. Simple anim skeleton",
+		"PresidentEvil 06d9016 (2026-10-30): Initial",
+		"src/yokhane/geom/Prefabs.hx · Displacement.hx · Skeleton.hx · TriggerZone.hx",
+		"src/scenes/{SnowHouse,TestScene,Dices}.hx · WheelchairUser.hx · SoundPan.hx"
+	],
+	"notes": [
+		{
+			"title": "Автодиагональ и сглаживание холмов",
+			"text": "<p>Обычная фиксированная диагональ квада на ямах и склонах давала несимметричные «заломы» углов. Выбор диагонали по минимуму <code>|p0.y - p2.y|</code> vs <code>|p1.y - p3.y|</code> (<code>DisplacementQuad</code>) исправил симметрию независимо от положения дисплейсмента в мире.</p>"
+		},
+		{
+			"title": "Эмоции сдвигом UV, Prefabs и вложенность",
+			"text": "<p><code>EmotionSwapper</code> меняет мимику модели сдвигом UV по атласу без отдельных мешей. Выделение <code>Prefabs</code> убрало <code>modelCorrection</code>/<code>rotationCorrection</code> из <code>Transformable</code>: статику проще один раз повернуть в префабе, чтобы дочерние меши в <code>addChild</code> не наследовали костыль экспорта родителя, а сложные и скиннинговые узлы выгоднее вкладывать в <code>Transformable</code>-обёртку (как <code>root</code> и <code>handsMount</code> у <code>WheelchairUser</code>).</p>"
+		},
+		{
+			"title": "Библиотека со встроенными ассетами",
+			"text": "<p>Макрос <code>YokhaneDefaultsMacro</code> при компиляции сам подгружает <code>purplegrid</code>, <code>white</code>, <code>arrow</code>, <code>sphere.glb</code> и шрифт из <code>inlineres/</code> библиотеки, чтобы любой новый проект подключал <code>yokhane</code> одной строкой в <code>khafile.js</code>.</p>"
+		},
+		{
+			"title": "3D-звук за спиной и кватернионы в костях",
+			"text": "<p>В <code>SoundPan</code> громкость падает квадратично до <code>maxDist = 20</code>, стерео-панорама считается по правой оси матрицы вида <code>camera.view</code>, а звуки строго за спиной дополнительно приглушаются на 25% (<code>1 - back * .25</code>). А в <code>Dices.getClosestRotationIndex</code> при поиске ближайшей из 6 граней кубика берётся <code>Math.abs(dot(q1, q2))</code>, потому что кватернионы <code>q</code> и <code>-q</code> задают один и тот же поворот в 3D.</p>"
+		}
+	]
+}

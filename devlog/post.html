@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Запись — Yokhane Devlog</title>
+	<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+	<header>
+		<a href="index.html"><span>YOKHANE</span>DEVLOG</a>
+	</header>
+
+	<div class="subbar">
+		<div class="subbar-inner">
+			<a class="back-link" href="index.html">← Все этапы</a>
+			<span class="subbar-meta" id="subbar-meta">Загрузка...</span>
+			<a class="demo-btn" id="demo-btn" href="#" style="display: none;">▶ Открыть билд</a>
+		</div>
+	</div>
+
+	<div class="post-layout">
+		<main class="post-column">
+			<nav class="post-nav" id="post-nav"></nav>
+			<div class="post-meta-row" id="post-meta"></div>
+			<h1 class="post-title" id="post-title">Загрузка...</h1>
+			<p class="post-lead" id="post-lead"></p>
+
+			<div id="post-body"></div>
+		</main>
+
+		<aside class="sidebar-column">
+			<div class="info-card" id="files-card" style="display: none;">
+				<div class="card-header">Ключевые модули и коммиты</div>
+				<ul class="files-list" id="files-list"></ul>
+			</div>
+
+			<div class="notes-list" id="notes-list"></div>
+		</aside>
+	</div>
+
+	<script src="app.js"></script>
+</body>
+
+</html>
