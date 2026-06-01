@@ -1,0 +1,44 @@
+{
+	"id": "2026-12-yokhane-instancing",
+	"date": "2026-12",
+	"repo": "Yokhane",
+	"commit": "8b2202a",
+	"title": "GPU-инстансинг, ленивые RT и чистка пайплайна",
+	"lead": "Крупный апдейт ядра <code>Yokhane</code>: инстансированный рендер с динамическим добавлением и удалением мешей за <code>O(1)</code>, перенос базовых шейдеров и постпроцессов в движок и серия оптимизаций CPU/GPU.",
+	"added": [
+		"GPU-инстансинг в <code>MeshBatcher.hx</code>: <code>InstancedDrawCall</code> (добавление и удаление за <code>O(1)</code> через swap-and-pop без пересоздания геометрии), <code>instanceBuffer</code> с ростом <code>×2</code>, общий <code>TransformsBuffer</code> и <code>PipelineSceneBindings</code>.",
+		"По-инстансный цвет <code>Mesh.tint</code> (атрибут <code>instanceTint</code>, счётчик <code>__tintVersion</code>) и скрытие инстансов через нулевой масштаб матрицы для <code>isNodraw</code>.",
+		"Фабрики <code>MeshBatcher.createMeshPipeline</code> / <code>createInstancedMeshPipeline</code> и перенос базовых шейдеров в <code>Yokhane/shaders/</code>.",
+		"Пакет постпроцессов <code>yokhane.post</code> (<code>PostIntensity</code> для <code>PostGrayscale</code>/<code>PostInvert</code>, <code>PostFog</code> с автоподхватом глубины/цвета от камеры) и хелперы <code>Camera.renderAll</code> / <code>Camera.drawAll</code>.",
+		"Быстрый безматричный ray-AABB тест <code>Colliders.intersectRayAABB</code> с переиспользуемым <code>RayHit</code> (для воксельного редактора и произвольной дистанции луча)."
+	],
+	"changed": [
+		"Центрирование вершин перенесено на уровень <code>Prefab</code> (с флагом <code>isPreventVerticesCentering</code>), добавлено поосное <code>Mesh.normalizeToCenter(x, y, z)</code>.",
+		"Ленивое выделение RenderTarget в <code>Camera</code>: <code>RT_Scene</code>, <code>RT_Depth</code>, <code>RT_Post1</code> и <code>RT_Post2</code> создаются только когда реально используются в <code>render()</code> (плюс убран двойной <code>unload</code> на <code>RT_Final</code>).",
+		"Кэширование текстуры света (<code>lightsCache</code> и <code>isLightsTextureDirty()</code> в <code>ThreedScene</code>), устранение покадровых аллокаций в дебаг-осях (<code>Mesh.flush</code> + <code>QuaternionHelper.quatFromMatrix3Into</code>) и отображение текстур <code>instancedCalls</code> в <code>renderDebugG2</code>."
+	],
+	"dropped": [
+		"Убрано дублирование <code>VertexStructure</code>, пайплайнов, шейдеров мешей и постпроцессов на стороне игры (<code>PresidentEvil</code>).",
+		"Отказались от принудительного выделения всех 4–5 RenderTarget при инициализации/ресайзе камеры и от покадровой перезаливки текстуры света без изменений."
+	],
+	"files": [
+		"8b2202a (2026-12-16): Instancing?",
+		"src/yokhane/MeshBatcher.hx · src/yokhane/cam/Camera.hx · src/yokhane/ThreedScene.hx",
+		"src/yokhane/collide/Colliders.hx · src/yokhane/geom/{Mesh,Prefabs}.hx",
+		"src/yokhane/post/{PostIntensity,PostFog,PostGrayscale,PostInvert}.hx · shaders/"
+	],
+	"notes": [
+		{
+			"title": "Почему инстансинг сделан через InstancedDrawCall",
+			"text": "<p>В обычном <code>DrawCall</code> добавление или удаление одного блока в редакторе требовало бы пересобирать весь <code>VertexBuffer</code> сцены. В <code>InstancedDrawCall</code> геометрия префаба заливается один раз, а меняются только компактный <code>instanceBuffer</code> и <code>transformsTexture</code>. Счётчик <code>activeInstanceCount</code> обновляется в конце <code>update()</code>, чтобы новые инстансы не мигали на 1 кадр при асинхронном клике до заливки буфера.</p>"
+		},
+		{
+			"title": "Почему свой Colliders.intersectRayAABB",
+			"text": "<p>Существующий <code>isStaticIntersectBoxRay</code> делал инверсию матрицы OBB и аллокации, а <code>CollisionLayers.intersectRayAABB</code> был жёстко ограничен диапазоном <code>t ∈ [0, 1]</code> для swept-коллизий. Отдельный <code>intersectRayAABB</code> без матриц решил задачу быстрого пикинга на любую дистанцию.</p>"
+		},
+		{
+			"title": "Ленивые RT и кэш света",
+			"text": "<p>Раньше камера при создании сразу выделяла 4 RenderTarget (включая <code>RT_Depth</code> и два пинг-понг буфера), даже если на ней не было ни тумана, ни постэффектов, а <code>updateLightsTexture()</code> каждый кадр заново заливала байты света на GPU. Оба узких места убраны проверками необходимости.</p>"
+		}
+	]
+}

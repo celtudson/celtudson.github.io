@@ -1,0 +1,36 @@
+{
+	"id": "2025-08-firstperson-pipeline",
+	"date": "2025-08",
+	"repo": "FirstPerson",
+	"commit": "fc64494",
+	"title": "Постпроцессы, коллизии и Displacement",
+	"lead": "Движок структурируется в <code>threed.{cam, collide, geom, utils}</code> и обрастает ключевыми для 3D-игры системами: глубинным туманом, коллайдерами, мультитекстурами и террейном.",
+	"added": [
+		"Конвейер постпроцессов (<code>PostProcess</code>, ping-pong рендер-таргеты у камеры) и depth pre-pass (<code>uDepthOnly</code>): <code>PostFog</code> (туман по глубине, боковому искривлению <code>curveIntensity</code> и высоте <code>fogDenseHeight</code>), <code>PostGrayscale</code> и <code>PostInvert</code>.",
+		"PS1 vertex snapping в <code>static.vert.glsl</code> через <code>uVirtualScreenHeight</code> (округление <code>clipPos.xy</code> до сетки виртуального разрешения).",
+		"Мультитекстурирование (<code>uTexture1</code> / <code>uTexture2</code>, <code>textureBlendRatio</code>), UV-тайлинг на гранях (<code>Face.hx</code>), произвольный <code>pivot</code> в <code>Transformable</code> (<code>trsMatrix.multmat(translation(-pivot))</code>) и генерация процедурных текстур через <code>ShaderTexture</code> (белый шум в <code>textureShader.frag.glsl</code> через <code>fract(sin(dot(...)))</code>).",
+		"Коллизии (<code>Colliders.hx</code>: луч, сфера, OBB-бокс с переводом луча в локальное пространство через обратную матрицу) и <code>Displacement.hx</code> (рекурсивный террейн <code>16×16</code> с чанками <code>8×8</code>).",
+		"<code>CameraController</code>, <code>ViewProjection</code> и <code>StateSwitcher</code> (отладочный UI состояний и счётчиков), модели панельных домов (<code>panel_house*.glb</code>, <code>concrete_fence_textured.glb</code>)."
+	],
+	"changed": [
+		"Разрозненные 3D-классы разложены по подпакетам <code>threed/cam</code>, <code>threed/collide</code>, <code>threed/geom</code>, <code>threed/utils</code>."
+	],
+	"dropped": [
+		"Из корня убрана сцена с машиной из <code>Car3D</code> ради фокуса на контроллере от первого лица (в будущем она вернётся как отдельная сцена <code>scenes/car</code>)."
+	],
+	"files": [
+		"fc64494 (2025-08-16): Initial (FirstPerson)",
+		"src/threed/PostProcess.hx · src/post/{PostFog,PostGrayscale,PostInvert}.hx",
+		"src/threed/collide/Colliders.hx · src/threed/geom/Displacement.hx · ShaderTexture.hx"
+	],
+	"notes": [
+		{
+			"title": "Зачем отдельный Depth pre-pass",
+			"text": "<p>Считать туман в каждом меш-шейдере неудобно, если эффект нужно сочетать с другими постпроцессами и привязкой к высоте мира. Поэтому когда в цепочке есть <code>PostFog</code>, камера сначала рендерит сцену в режиме <code>uDepthOnly = true</code> в <code>RT_Depth</code> (упаковывая линейную глубину и мировую высоту Y), а затем накладывает туман одним полноэкранным проходом.</p>"
+		},
+		{
+			"title": "Дрожание вершин как на PS1",
+			"text": "<p>Округление <code>clipPos.xy = floor(clipPos.xy / ndcStep) * ndcStep</code> в вершинном шейдере при заданной <code>uVirtualScreenHeight</code> давало характерную для PS1 дискретную привязку вершин к пиксельной сетке.</p>"
+		}
+	]
+}

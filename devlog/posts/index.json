@@ -1,0 +1,119 @@
+[
+	{
+		"id": "2021-03-pseudo-fov",
+		"date": "2021-03",
+		"repo": "Pseudo",
+		"repos": ["Pseudo"],
+		"commit": "cf6cc3b",
+		"title": "2D-проверка видимости граней и FOV",
+		"summary": "Первый прототип в одном файле: камера сверху, угол обзора (fov) и отсечение граней по нормалям."
+	},
+	{
+		"id": "2024-09-pseudo-projection",
+		"date": "2024-09",
+		"repo": "Pseudo",
+		"repos": ["Pseudo"],
+		"commit": "5a97e1e",
+		"title": "Перспективная проекция 1 / z",
+		"summary": "Появление отдельных классов Camera и Projectables, переход к софтверной проекции 3D-точек и линий."
+	},
+	{
+		"id": "2024-10-pseudo-zbuffer",
+		"date": "2024-10",
+		"repo": "Pseudo",
+		"repos": ["Pseudo"],
+		"commit": "99b1d66 · e812309",
+		"title": "Загрузчик OBJ, матрицы и софтверный Z-буфер",
+		"summary": "Мировые координаты полигонов, сортировка, .obj/.mtl, матричная камера и попиксельный ZBuffer."
+	},
+	{
+		"id": "2025-01-pseudo-gpu",
+		"date": "2025-01",
+		"repo": "Pseudo",
+		"repos": ["Pseudo"],
+		"commit": "8669738",
+		"title": "«GPU, I choose you!» — переход на kha.graphics4",
+		"summary": "Отказ от софтверного ZBuffer в пользу VertexBuffer/IndexBuffer, матрицы MVP и шейдеров simple.vert/frag."
+	},
+	{
+		"id": "2025-03-car3d-gltf-batcher",
+		"date": "2025-03",
+		"repo": "Car3D",
+		"repos": ["Car3D"],
+		"commit": "96720b1",
+		"title": "glTF, скелетная анимация и MeshBatcher",
+		"summary": "Перенос трансформаций в 1D-текстуру transformsTexture, скиннинг, PS1-шейдинг и прототип с машиной."
+	},
+	{
+		"id": "2025-08-firstperson-pipeline",
+		"date": "2025-08",
+		"repo": "FirstPerson",
+		"repos": ["FirstPerson"],
+		"commit": "fc64494",
+		"title": "Постпроцессы, коллизии и Displacement",
+		"summary": "Depth pre-pass, туман/грейскейл/инверсия, мультитекстурирование, коллайдеры и процедурный террейн."
+	},
+	{
+		"id": "2025-12-firstperson-scenes",
+		"date": "2025-12",
+		"repo": "FirstPerson",
+		"repos": ["FirstPerson"],
+		"commit": "b80fd28",
+		"title": "ThreedScene, CollisionLayers и новые сцены",
+		"summary": "Сцена с 2D-дебагом, слои коллизий со swept-тестами, Rope и прототипы Iso, Pool, UiScene."
+	},
+	{
+		"id": "2026-02-barnacle-physics",
+		"date": "2026-02",
+		"repo": "FirstPerson",
+		"repos": ["FirstPerson"],
+		"commit": "c8c2b79",
+		"title": "Рождение пакета barnacle, TD и рогалик",
+		"summary": "Переименование threed в barnacle, BoxPrefab, переработка физики и первые сцены TD и rogue/."
+	},
+	{
+		"id": "2026-05-firstperson-structure",
+		"date": "2026-05",
+		"repo": "FirstPerson",
+		"repos": ["FirstPerson"],
+		"commit": "4016a4d",
+		"title": "Перестройка структуры, WebGLImage и CarGame",
+		"summary": "Выделение сцен в src/scenes/, патч декодирования GLB-текстур в WebGL и развитие гонки и рогалика."
+	},
+	{
+		"id": "2026-06-sunduk3d-branch",
+		"date": "2026-06",
+		"repo": "Sunduk3D",
+		"repos": ["Sunduk3D"],
+		"commit": "snapshot 2026-06-02",
+		"title": "Ответвление Sunduk3D с фокусом на рогалике",
+		"summary": "Отдельная сборка только под rogue/ и UiScene с правками barnacle мая–июня."
+	},
+	{
+		"id": "2026-09-unified-shader",
+		"date": "2026-09–10",
+		"repo": "FirstPerson",
+		"repos": ["FirstPerson"],
+		"commit": "8a71122 · 425cf09 · 033fe57",
+		"title": "Единый шейдер мешей, анимация и вынос движка",
+		"summary": "Слияние mesh_static и mesh_skinned в mesh.vert.glsl, AnimationPlayer, GltfPrimitive и переключение на библиотеку yokhane."
+	},
+	{
+		"id": "2026-10-yokhane-presidentevil",
+		"date": "2026-10",
+		"repo": "Yokhane · PresidentEvil",
+		"repos": ["PresidentEvil", "Yokhane"],
+		"commit": "a26b47a · 06d9016",
+		"title": "Выделение движка Yokhane и старт PresidentEvil",
+		"summary": "Самостоятельная библиотека Yokhane и старт игры PresidentEvil на сценах SnowHouse, TestScene, Dices."
+	},
+	{
+		"id": "2026-12-yokhane-instancing",
+		"date": "2026-12",
+		"repo": "Yokhane",
+		"repos": ["Yokhane"],
+		"commit": "8b2202a",
+		"title": "GPU-инстансинг, ленивые RT и чистка пайплайна",
+		"summary": "InstancedDrawCall за O(1), инстанс-тинт, перенос постпроцессов и шейдеров в Yokhane, кэш света."
+	}
+]

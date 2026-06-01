@@ -1,0 +1,39 @@
+{
+	"id": "2026-09-unified-shader",
+	"date": "2026-09–10",
+	"repo": "FirstPerson",
+	"commit": "8a71122 · 425cf09 · 033fe57",
+	"title": "Единый шейдер мешей, анимация и вынос движка",
+	"lead": "Финал ветки <code>FirstPerson</code>: статика и скиннинг сходятся в одном вершинном шейдере, появляется плеер скелетных анимаций, а встроенный движок <code>barnacle</code> выносится наружу в библиотеку <code>yokhane</code>.",
+	"added": [
+		"Вершинный атрибут <code>isSkinned</code>, позволяющий прямо в одном <code>mesh.vert.glsl</code> либо брать матрицу объекта, либо смешивать матрицы костей по <code>weights</code>.",
+		"Первые полноценные модели персонажей со скелетом (<code>spyro_ps1_bianca_animated.glb</code>, <code>college_girl.glb</code>, <code>naruto_-_ataud_edo_tensei.glb</code>).",
+		"<code>AnimationPlayer</code> в <code>Skeleton.hx</code> (<code>425cf09</code>) с проигрыванием/интерполяцией ключевых кадров и корректным поиском <code>rootJoint</code> по дереву узлов glTF."
+	],
+	"changed": [
+		"<code>mesh_static.vert.glsl</code> переименован в единый <code>mesh.vert.glsl</code>, к которому добавлены <code>jointIds</code> и <code>weights</code>.",
+		"В <code>MeshBatcher.hx</code> убрано разделение <code>DrawCall</code> по флагу <code>isSkinned</code> и униформа <code>uModelsCount</code>; в поток <code>transformsTexture</code> сначала кладётся матрица самого меша, а сразу за ней (<code>+1</code>) — матрицы всех костей.",
+		"<code>Gltf.hx</code> переписан (<code>425cf09</code>): <code>GltfMesh</code> заменён на <code>GltfPrimitive</code> с чтением материалов (<code>baseColorTexture</code>) и кэшированием распарсенных <code>.glb</code>.",
+		"<code>FirstPerson</code> переключён на внешнюю библиотеку <code>yokhane</code> (<code>033fe57</code>)."
+	],
+	"dropped": [
+		"Удалён отдельный вершинный шейдер <code>mesh_skinned.vert.glsl</code> и необходимость поддерживать два несовместимых формата <code>VertexStructure</code>.",
+		"Из <code>FirstPerson</code> вычищен весь встроенный код <code>barnacle/</code> и <code>gltf/</code> (а также заглушки из <code>inlineres/</code>, уехавшие в библиотеку)."
+	],
+	"files": [
+		"8a71122 (2026-09-21): Oh shit, here we go again",
+		"425cf09 (2026-10-01): Update tweens (#4)",
+		"033fe57 (2026-10-10): Правки создания скелета",
+		"src/shaders/mesh.vert.glsl · src/GameDisplay.hx · khafile.js"
+	],
+	"notes": [
+		{
+			"title": "Зачем объединили два шейдера",
+			"text": "<p>Поддержка раздельных <code>mesh_static</code> и <code>mesh_skinned</code> дублировала логику в <code>MeshBatcher</code>, требовала разных <code>PipelineState</code> и лишних переключений шейдера на GPU. Универсальный формат вершин упростил батчинг: для статичных вершин <code>isSkinned = 0</code>, и ветка скиннинга просто не выполняется.</p>"
+		},
+		{
+			"title": "Почему вынесли движок из FirstPerson",
+			"text": "<p>К октябрю <code>barnacle</code> и <code>gltf</code> выросли до ~7500 строк и мешали переносу в другие проекты без копипаста. В последнем коммите <code>FirstPerson</code> весь движок и его <code>inlineres</code> удалены из игры и подключены как внешняя библиотека <code>yokhane</code>.</p>"
+		}
+	]
+}

@@ -1,0 +1,46 @@
+{
+	"id": "2025-03-car3d-gltf-batcher",
+	"date": "2025-03",
+	"repo": "Car3D",
+	"commit": "96720b1",
+	"demoUrl": "../cnts/Car3D/index.html",
+	"title": "glTF, скелетная анимация и MeshBatcher",
+	"lead": "Отказ от запекания вершин на CPU: движок получает парсер <code>glTF</code>, скелетную анимацию, собственный <code>MeshBatcher</code> с текстурой матриц и PS1-шейдинг, а поверх собирается прототип гонки на Audi Quattro.",
+	"added": [
+		"Парсер <code>gltf/</code> и обёртка <code>threed.Gltf</code> для загрузки бинарных <code>.glb</code>, сменивших <code>.obj</code> (так как OBJ не хранит иерархию узлов и скиннинг).",
+		"Скелетная анимация (<code>threed.Skeleton</code>, <code>Joint</code>, <code>skinned.vert.glsl</code>), иерархия <code>Transformable</code> с поправкой экспорта <code>modelCorrection</code> (для Audi из Blender пришлось довернуть модель на <code>(-π/2, π/2, 0)</code> и сдвинуть <code>centerVertices(0, 0, -0.35)</code>), кватернионы (<code>QuaternionHelper</code>), <code>Prefab</code>, <code>Triangle</code> и <code>Container</code>.",
+		"<code>MeshBatcher.hx</code> с раздельными пайплайнами <code>staticPipeline</code> / <code>skinnedPipeline</code> и упаковкой матриц моделей и костей в 1D-текстуру <code>transformsTexture</code>.",
+		"PS1-шейдинг в <code>simple.frag.glsl</code>: квантование света <code>NdotL</code> в 6 уровней с дизеринг-шумом, затухание по глубине и вертексный <code>tint</code>.",
+		"Гоночный прототип на <code>Audi Quattro</code>: замкнутая трасса по сплайну (<code>SplineSegment</code>) с асимметричными откосами (<code>leftTop.y = 0.5</code>, <code>rightTop.y = 1.5</code>), инерционная модель машины (<code>InertialPoint</code>, <code>Car</code>, радиус поворота от <code>wheelBase</code>), 5 дорожек звука мотора + <code>skid.wav</code>, 2D SAT-коллизии (<code>AABB.hx</code>), режим камеры сверху <code>isSpectator</code>, переключатель пропорций 4:3 / 16:9 (<code>isWideFix</code>) и заготовка карточной игры (<code>Card.hx</code>)."
+	],
+	"changed": [
+		"Вместо одной матрицы <code>MVP</code> на всю сцену каждый меш/кость получили свой индекс в <code>transformsTexture</code>, поэтому умножение матриц переехало с CPU в вершинный шейдер.",
+		"Вращение переведено с трёх эйлеровых матриц <code>rotationMatrixZ * Y * X</code> из <code>Pseudo</code> на кватернионы (<code>quatBase</code> и <code>QuaternionHelper</code>): углы Эйлера при многократных локальных поворотах и конвертациях накапливают ошибки, страдают от gimbal lock и не умеют чисто читать повороты костей из <code>glTF</code>."
+	],
+	"dropped": [
+		"Отказались от схемы <code>threed.Scene</code> с покадровым пересчётом координат вершин на CPU и принудительной перезаливкой <code>VertexBuffer</code>."
+	],
+	"files": [
+		"96720b1 (2025-03-02): Initial (Car3D / Project Pseudo)",
+		"src/threed/MeshBatcher.hx · src/threed/Gltf.hx · src/threed/Skeleton.hx",
+		"src/shaders/static.vert.glsl · src/shaders/skinned.vert.glsl · src/Car.hx"
+	],
+	"notes": [
+		{
+			"title": "Почему transformsTexture вместо uniform-массивов",
+			"text": "<p>Массивы вроде <code>uniform mat4[N]</code> в WebGL упираются в жёсткие лимиты драйвера на число uniform-переменных. Упаковка строк матриц в 1D-текстуру <code>transformsTexture</code> и чтение через <code>getMatrix(index)</code> позволили батчить много мешей и костей в один draw call.</p>"
+		},
+		{
+			"title": "Зачем разделяли static и skinned",
+			"text": "<p>На этом этапе статический и скиннинговый пайплайны разделили, чтобы обычные модели (дорога, кузов) не тащили в вершинном буфере лишние атрибуты <code>jointIds</code> и <code>weights</code> и не тратили выборки костей в шейдере.</p>"
+		},
+		{
+			"title": "Ступенчатый PS1-свет и 2D-физика машины",
+			"text": "<p>Перед округлением освещённости <code>ceil(ndotl_noisy * 6) / 6</code> в шейдер подмешивался высокочастотный шум — получился ступенчатый дизеринг как на первой PlayStation. А сама машина ездила по честной 2D-инерции на плоскости с вычислением угла дрифта между вектором скорости и углом корпуса.</p>"
+		},
+		{
+			"title": "Зачем кватернионы вместо Euler",
+			"text": "<p>Наивное хранение поворота в трёх углах <code>euler</code> при последовательных поворотах по разным осям, конвертациях и дробных шагах быстро накапливает ошибки, смещает оси и упирается в <em>gimbal lock</em> при наклоне к ±90°. С переходом на <code>quatBase</code> поворот хранится без потери степеней свободы, крутится вокруг актуальных локальных осей через <code>Quaternion.fromAxisAngle</code>, легко удерживается от дрейфа через <code>normalize()</code> и напрямую принимает ротации узлов из <code>.glb</code>.</p>"
+		}
+	]
+}
